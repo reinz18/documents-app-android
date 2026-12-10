@@ -103,14 +103,7 @@ class App : Application(), MessengerServiceApp {
         super.attachBaseContext(base)
         sApp = this
         initDagger(base)
-        accountsMigrate()
         needPasscodeToUnlock = appComponent.preference.passcodeLock.enabled
-    }
-
-    private fun accountsMigrate() {
-        refreshLoginComponent(null)
-        appComponent.migrationHelper.migrate()
-        _loginComponent = null
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {

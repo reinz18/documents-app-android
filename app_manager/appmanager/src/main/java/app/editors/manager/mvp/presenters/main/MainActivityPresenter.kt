@@ -3,34 +3,19 @@ package app.editors.manager.mvp.presenters.main
 import android.net.Uri
 import android.os.Build
 import android.util.Log
-import androidx.core.net.toUri
 import app.documents.core.account.AccountPreferences
 import app.documents.core.account.AccountRepository
 import app.documents.core.database.datasource.RecentDataSource
-import app.documents.core.login.CheckLoginResult
-import app.documents.core.login.PortalResult
-import app.documents.core.model.cloud.CloudPortal
-import app.documents.core.model.cloud.Recent
-import app.documents.core.model.cloud.Scheme
-import app.documents.core.model.cloud.isDocSpace
-import app.documents.core.network.common.NetworkResult
-import app.documents.core.providers.FileOpenResult
 import app.editors.manager.BuildConfig
 import app.editors.manager.R
 import app.editors.manager.app.App
-import app.editors.manager.app.accountOnline
 import app.editors.manager.app.appComponent
-import app.editors.manager.app.cloudFileProvider
-import app.editors.manager.mvp.models.models.OpenDataModel
 import app.editors.manager.mvp.presenters.base.BasePresenter
 import app.editors.manager.mvp.views.main.MainActivityView
 import io.reactivex.disposables.CompositeDisposable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
 import lib.bootstrap.snapshot.SnapshotCreator
-import lib.toolkit.base.managers.utils.CryptUtils
 import lib.toolkit.base.managers.utils.FileUtils
 import moxy.InjectViewState
 import moxy.presenterScope
@@ -204,101 +189,6 @@ class MainActivityPresenter : BasePresenter<MainActivityView>() {
     }
 
     fun openDeeplink(uri: Uri) = Unit
-
-    private suspend fun signInAndOpenDeeplink(data: OpenDataModel, uri: Uri) {
-        val portalUri = data.portal?.toUri() ?: return
-        val portalScheme = portalUri.scheme?.let { Scheme.valueOf("$it://") }
-            ?: data.originalUrl?.toUri()?.scheme?.let { Scheme.valueOf("$it://") }
-            ?: Scheme.Https
-
-        val portalUrl = portalUri.host.takeIf { !it.isNullOrEmpty() } ?: portalUri.toString()
-        App.getApp().refreshLoginComponent(
-            CloudPortal(url = portalUrl, scheme = portalScheme)
-        )
-
-        App.getApp().loginComponent.cloudLoginRepository
-            .checkPortal(portalUrl, portalScheme)
-            .collect { result ->
-                withContext(Dispatchers.Main) {
-                    when (result) {
-                        is PortalResult.Error -> {
-                            viewState.onError(context.getString(R.string.errors_unknown_error))
-                        }
-
-                        is PortalResult.Success -> {
-                            App.getApp().refreshLoginComponent(result.cloudPortal)
-                            viewState.signInAndOpenDeeplink(
-                                portal = data.portal,
-                                email = data.email.orEmpty(),
-                                uri = uri
-                            )
-                        }
-
-                        else -> Unit
-                    }
-                }
-            }
-    }
-
-    private suspend fun openFile(data: OpenDataModel) {
-        presenterScope.launch {
-//            if (data.folder != null) return@launch
-
-            recentDataSource.insertOrUpdate(Recent(
-                fileId = data.file?.id.orEmpty(),
-                name = data.file?.title.orEmpty(),
-                source = data.portal,
-                token = data.share
-            ))
-        }
-
-        context.cloudFileProvider
-            .openDeeplink(
-                portal = data.getCorrectPortal().orEmpty(),
-                token = data.share,
-                login = data.email.orEmpty(),
-                id = data.file?.id.orEmpty(),
-                extension = data.file?.extension.orEmpty(),
-                title = data.file?.title.orEmpty()
-            )
-            .collect { result ->
-                when (result) {
-                    is NetworkResult.Error -> fetchError(result.exception)
-                    is NetworkResult.Success<FileOpenResult> -> {
-                        handleFileOpenResult(result.data)
-                    }
-                    else -> Unit
-                }
-            }
-    }
-
-    private fun handleFileOpenResult(result: FileOpenResult) {
-        when (result) {
-            is FileOpenResult.OpenDocumentServer -> with(result) {
-                viewState.onDialogClose()
-                viewState.showEditors(
-                    data = info,
-                    extension = cloudFile.fileExst,
-                    access = cloudFile.access,
-                    editType = editType,
-                    onResultListener = null
-                )
-            }
-
-            is FileOpenResult.OpenLocally -> with(result) {
-                viewState.onDialogClose()
-                viewState.showEditors(
-                    uri = file.toUri(),
-                    extension = file.extension,
-                    editType = editType,
-                    access = access,
-                    onResultListener = null
-                )
-            }
-
-            else -> Unit
-        }
-    }
 
     fun setCheckVPN(checked: Boolean) {
         preferenceTool.isVpnChecked = checked
