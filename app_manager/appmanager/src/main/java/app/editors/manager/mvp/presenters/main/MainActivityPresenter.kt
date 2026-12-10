@@ -111,21 +111,7 @@ class MainActivityPresenter : BasePresenter<MainActivityView>() {
     }
 
     fun init(isPortal: Boolean = false) {
-        presenterScope.launch {
-            context.accountOnline?.let { account ->
-                if (isAppColdStart) {
-                    App.getApp().refreshLoginComponent(account.portal)
-                    if (account.isDocSpace) {
-                        val isRegular = App.getApp().loginComponent.cloudLoginRepository.checkUserRegular()
-                        accountPreferences.isRegularUser = isRegular
-                    } else {
-                        accountPreferences.isRegularUser = false
-                    }
-                    App.getApp().loginComponent.cloudLoginRepository.updatePortalSettings()
-                    isAppColdStart = false
-                }
-            }
-        }
+        isAppColdStart = false
         checkAppLocale()
     }
 
@@ -217,32 +203,7 @@ class MainActivityPresenter : BasePresenter<MainActivityView>() {
         }
     }
 
-    fun openDeeplink(uri: Uri) {
-        val data = Json.decodeFromString<OpenDataModel>(CryptUtils.decodeUri(uri.query))
-        val hasToken = data.share.isNotEmpty()
-        val account = context.accountOnline
-
-        val isAccountOnline = account?.portal?.urlWithScheme == data.getCorrectPortal() &&
-                account?.login == data.email
-
-        presenterScope.launch(Dispatchers.Default) {
-            if (isAccountOnline || hasToken) {
-                openFile(data)
-                return@launch
-            }
-
-            when (val result = accountRepository.checkLoginWithEmailAndPortal(email = data.email.orEmpty(), portalUrl = data.getCorrectPortal())) {
-                is CheckLoginResult.Success -> {
-                    viewState.restartActivity(deeplink = uri)
-                }
-                is CheckLoginResult.NeedLogin -> {
-                    signInAndOpenDeeplink(data, uri)
-                }
-                is CheckLoginResult.Error -> fetchError(result.exception)
-                else -> Unit
-            }
-        }
-    }
+    fun openDeeplink(uri: Uri) = Unit
 
     private suspend fun signInAndOpenDeeplink(data: OpenDataModel, uri: Uri) {
         val portalUri = data.portal?.toUri() ?: return
