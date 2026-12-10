@@ -271,30 +271,20 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         viewBinding.appBarToolbar.toolbar.setNavigationOnClickListener {
             onBackPressed()
         }
-        viewBinding.appBarToolbar.accountListener = {
-            showAccountsActivity()
-        }
+        viewBinding.bottomNavigation.menu.findItem(R.id.menu_item_cloud).isVisible = false
+        viewBinding.appBarToolbar.showAccount(false)
     }
 
     private fun checkState(savedInstanceState: Bundle?) {
         presenter.init()
 
         if (savedInstanceState != null) {
-            viewBinding.bottomNavigation.selectedItemId = savedInstanceState.getInt(FRAGMENT_KEY)
+            viewBinding.bottomNavigation.selectedItemId = savedInstanceState.getInt(FRAGMENT_KEY).takeIf { it == R.id.menu_item_recent || it == R.id.menu_item_on_device || it == R.id.menu_item_settings } ?: R.id.menu_item_on_device
             viewBinding.appBarToolbar.bind()
             return
         }
 
-        if (intent?.extras?.contains("create_type") == true) {
-            viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
-        } else {
-            accountOnline?.let {
-                viewBinding.appBarToolbar.bind()
-                viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_cloud
-            } ?: run {
-                viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
-            }
-        }
+        viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
 
         checkNotification()
     }
@@ -344,8 +334,8 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
 
     override fun showAccount(isShow: Boolean) {
         //        presenter.isDialogOpen = true
-        viewBinding.appBarToolbar.showAccount(isShow)
-        viewBinding.appBarLayout.elevation = if (isShow) 0f else toolbarElevation
+        viewBinding.appBarToolbar.showAccount(false)
+        viewBinding.appBarLayout.elevation = toolbarElevation
     }
 
     override fun onLocaleConfirmation() {
@@ -738,9 +728,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
             R.id.menu_item_recent -> showRecentFragment()
             R.id.menu_item_on_device -> showOnDeviceFragment()
             R.id.menu_item_settings -> showSettingsFragment()
-            R.id.menu_item_cloud -> {
-                showOnCloudFragment()
-            }
+            R.id.menu_item_cloud -> showOnDeviceFragment()
         }
     }
 
