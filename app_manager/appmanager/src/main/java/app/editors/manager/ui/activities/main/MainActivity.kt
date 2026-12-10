@@ -17,8 +17,6 @@ import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.work.WorkManager
 import app.documents.core.model.cloud.Access
-import app.documents.core.model.cloud.PortalProvider
-import app.documents.core.model.cloud.WebdavProvider
 import app.documents.core.network.manager.models.explorer.CloudFile
 import app.editors.manager.R
 import app.editors.manager.app.App
@@ -31,23 +29,13 @@ import app.editors.manager.managers.receivers.UploadReceiver
 import app.editors.manager.managers.utils.EditorsUtils
 import app.editors.manager.mvp.models.models.OpenDataModel
 import app.editors.manager.mvp.presenters.main.MainActivityPresenter
-import app.editors.manager.mvp.presenters.main.MainPagerPresenter.Companion.PERSONAL_DUE_DATE
 import app.editors.manager.mvp.views.main.MainActivityView
 import app.editors.manager.ui.activities.base.BaseAppActivity
-import app.editors.manager.ui.activities.login.SignInActivity
-import app.editors.manager.ui.compose.personal.PersonalPortalMigrationFragment
-import app.editors.manager.ui.dialogs.fragments.CloudAccountDialogFragment
 import app.editors.manager.ui.dialogs.fragments.FormCompletedDialogFragment
-import app.editors.manager.ui.fragments.main.CloudAccountFragment
 import app.editors.manager.ui.fragments.main.DocsOnDeviceFragment
 import app.editors.manager.ui.fragments.main.DocsRecentFragment
-import app.editors.manager.ui.fragments.main.DocsWebDavFragment
 import app.editors.manager.ui.fragments.main.MainPagerFragment
-import app.editors.manager.ui.fragments.main.CloudStartFragment
 import app.editors.manager.ui.fragments.main.settings.AppSettingsFragment
-import app.editors.manager.ui.fragments.storages.DocsDropboxFragment
-import app.editors.manager.ui.fragments.storages.DocsGoogleDriveFragment
-import app.editors.manager.ui.fragments.storages.DocsOneDriveFragment
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import lib.toolkit.base.managers.utils.CryptUtils
@@ -57,7 +45,6 @@ import lib.toolkit.base.managers.utils.FragmentUtils
 import lib.toolkit.base.managers.utils.LaunchActivityForResult
 import lib.toolkit.base.managers.utils.NetworkUtils
 import lib.toolkit.base.managers.utils.RequestPermission
-import lib.toolkit.base.managers.utils.TimeUtils
 import lib.toolkit.base.managers.utils.contains
 import lib.toolkit.base.ui.dialogs.base.BaseBottomDialog
 import lib.toolkit.base.ui.dialogs.common.CommonDialog
@@ -344,15 +331,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         }
     }
 
-    override fun signInAndOpenDeeplink(portal: String, email: String, uri: Uri) {
-        SignInActivity.showPortalSignIn(
-            context = this@MainActivity,
-            portal = portal,
-            login = email,
-            providers = null,
-            deeplink = uri
-        )
-    }
+    override fun signInAndOpenDeeplink(portal: String, email: String, uri: Uri) = Unit
 
     override fun showActionButton(isShow: Boolean) {
         viewBinding.appFloatingActionButton.visibility = if (isShow) View.VISIBLE else View.GONE
@@ -420,14 +399,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
 
     override fun onUnauthorized(message: String?) {
         message?.let { showSnackBar(it) }
-        setAppBarStates(false)
-        showNavigationButton(false)
-        presenter.clear()
-        FragmentUtils.showFragment(
-            supportFragmentManager,
-            CloudStartFragment.newInstance(false),
-            R.id.frame_container
-        )
+        showOnCloudFragment()
     }
 
     override fun onQuestionDialog(title: String, tag: String, accept: String, cancel: String, question: String?) {
@@ -496,14 +468,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         )
     }
 
-    override fun onSwitchAccount() {
-        FragmentUtils.showFragment(
-            supportFragmentManager,
-            CloudAccountFragment.newInstance(),
-            R.id.frame_container
-        )
-        viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_settings
-    }
+    override fun onSwitchAccount() = Unit
 
     private fun showOnDeviceFragment() {
         if (supportFragmentManager.findFragmentByTag(DocsOnDeviceFragment.TAG) != null) {
@@ -543,63 +508,8 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
     }
 
     override fun showOnCloudFragment() {
-        if (accountOnline == null) {
-            FragmentUtils.showFragment(
-                supportFragmentManager,
-                CloudStartFragment.newInstance(false),
-                R.id.frame_container
-            )
-            checkVPNConnection()
-            return
-        } else {
-            val fragment = when (accountOnline?.portal?.provider) {
-                PortalProvider.Dropbox -> DocsDropboxFragment.newInstance()
-                PortalProvider.GoogleDrive -> DocsGoogleDriveFragment.newInstance()
-                PortalProvider.Onedrive -> DocsOneDriveFragment.newInstance()
-                is PortalProvider.Webdav -> DocsWebDavFragment.newInstance(WebdavProvider.valueOf(accountOnline?.portal?.provider!!))
-                is PortalProvider.Cloud -> {
-                    if (presenter.isAppColdStart) {
-                        showActionButton(false)
-                        setAppBarStates(true)
-                    }
-                    showMainPagerFragment()
-                    checkVPNConnection()
-                    return
-                }
-
-                else -> CloudStartFragment.newInstance(false)
-            }
-            FragmentUtils.showFragment(
-                supportFragmentManager,
-                fragment,
-                R.id.frame_container
-            )
-        }
-    }
-
-    private fun showMainPagerFragment() {
-        supportFragmentManager.beginTransaction().apply {
-            supportFragmentManager.fragments.forEach {
-                if (it !is MainPagerFragment) {
-                    remove(it)
-                }
-            }
-        }.commit()
-        val fragment = supportFragmentManager.findFragmentByTag(MainPagerFragment.TAG)
-        if (fragment != null) {
-            supportFragmentManager.beginTransaction().setCustomAnimations(
-                lib.toolkit.base.R.anim.fragment_fade_in,
-                lib.toolkit.base.R.anim.fragment_fade_out
-            ).show(fragment).commit()
-            (fragment as MainPagerFragment).onResume()
-            return
-        }
-
-        supportFragmentManager.beginTransaction().apply {
-            val mainPagerFragment = MainPagerFragment.newInstance()
-            add(R.id.frame_container, mainPagerFragment, MainPagerFragment.TAG)
-            show(mainPagerFragment)
-        }.commit()
+        viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
+        showOnDeviceFragment()
     }
 
     override fun onLogOut() {
@@ -608,14 +518,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         showNavigationButton(false)
     }
 
-    override fun showAccountsActivity() {
-        if (!isTablet) {
-            AccountsActivity.show(this)
-        } else {
-            CloudAccountDialogFragment.newInstance()
-                .show(supportFragmentManager, CloudAccountDialogFragment.TAG)
-        }
-    }
+    override fun showAccountsActivity() = Unit
 
     override fun setAppBarStates(isVisible: Boolean, hideInfo: Boolean) {
         if (hideInfo) setToolbarInfo(null)
@@ -624,11 +527,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         showNavigationButton(!isVisible)
     }
 
-    override fun showPersonalMigrationFragment() {
-        if (!TimeUtils.isDateAfter(PERSONAL_DUE_DATE)) {
-            PersonalPortalMigrationFragment.newInstance().show(supportFragmentManager, "")
-        }
-    }
+    override fun showPersonalMigrationFragment() = Unit
 
     override fun setToolbarInfo(
         title: String?,
