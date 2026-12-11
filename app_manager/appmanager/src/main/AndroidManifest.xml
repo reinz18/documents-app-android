@@ -212,16 +212,7 @@
             android:name="app.documents.shared.MessengerService"
             android:exported="false"/>
 
-        <service
-            android:name="app.editors.manager.managers.services.AuthenticatorService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.accounts.AccountAuthenticator" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accounts.AccountAuthenticator"
-                android:resource="@xml/authenticator" />
-        </service>
+        
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -233,11 +224,7 @@
                 android:resource="@xml/provider_paths" />
         </provider>
 
-        <provider
-            android:name=".managers.tools.AccountContentProvider"
-            android:authorities="${applicationId}.accounts"
-            android:enabled="false"
-            android:exported="false" />
+        
 
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"
