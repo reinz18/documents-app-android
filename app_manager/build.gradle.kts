@@ -7,6 +7,8 @@ buildscript {
 
     repositories {
         google()
+        // Official Maven Central alternate endpoint, avoiding runner-specific HTTP 429.
+        maven { url = uri("https://repo1.maven.org/maven2/") }
         mavenCentral()
         maven { setUrl("https://maven.google.com") }
         gradlePluginPortal()
@@ -22,6 +24,8 @@ buildscript {
 allprojects {
     repositories {
         google()
+        // Official Maven Central alternate endpoint, avoiding runner-specific HTTP 429.
+        maven { url = uri("https://repo1.maven.org/maven2/") }
         mavenCentral()
         gradlePluginPortal()
         maven { setUrl("https://jitpack.io") }
