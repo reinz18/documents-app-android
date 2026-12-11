@@ -73,20 +73,23 @@ class App : Application(), MessengerServiceApp {
 
     private var _dropboxComponent: DropboxComponent? = null
     val dropboxComponent: DropboxComponent
-        get() = checkNotNull(_dropboxComponent) {
-            "Dropbox component can't be null"
+        get() {
+            if (_dropboxComponent == null) refreshDropboxInstance()
+            return checkNotNull(_dropboxComponent)
         }
 
     private var _googleDriveComponent: GoogleDriveComponent? = null
     val googleDriveComponent: GoogleDriveComponent
-        get() = checkNotNull(_googleDriveComponent) {
-            "GoogleDrive component can't be null"
+        get() {
+            if (_googleDriveComponent == null) refreshGoogleDriveInstance()
+            return checkNotNull(_googleDriveComponent)
         }
 
     private var _oneDriveComponent: OneDriveComponent? = null
     val oneDriveComponent: OneDriveComponent
-        get() = checkNotNull(_oneDriveComponent) {
-            "OneDrive component can't be null"
+        get() {
+            if (_oneDriveComponent == null) refreshOneDriveInstance()
+            return checkNotNull(_oneDriveComponent)
         }
 
     private var _loginComponent: LoginComponent? = null
@@ -210,9 +213,6 @@ class App : Application(), MessengerServiceApp {
 
     private fun initDagger(context: Context) {
         refreshAppComponent(context)
-        refreshDropboxInstance()
-        refreshGoogleDriveInstance()
-        refreshOneDriveInstance()
         RequestsCollector.setDeveloperMode(appComponent.preference.developMode)
     }
 
