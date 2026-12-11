@@ -4,7 +4,6 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import app.documents.core.account.AccountPreferences
-import app.documents.core.account.AccountRepository
 import app.documents.core.database.datasource.RecentDataSource
 import app.editors.manager.BuildConfig
 import app.editors.manager.R
@@ -40,9 +39,6 @@ class MainActivityPresenter : BasePresenter<MainActivityView>() {
 
     @Inject
     lateinit var accountPreferences: AccountPreferences
-
-    @Inject
-    lateinit var accountRepository: AccountRepository
 
     @Inject
     lateinit var recentDataSource: RecentDataSource
