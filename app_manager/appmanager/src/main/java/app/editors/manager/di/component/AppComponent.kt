@@ -42,7 +42,6 @@ import app.editors.manager.mvp.presenters.login.EnterpriseLoginPresenter
 import app.editors.manager.mvp.presenters.login.EnterpriseSSOPresenter
 import app.editors.manager.mvp.presenters.login.EnterpriseSmsPresenter
 import app.editors.manager.mvp.presenters.login.PasswordRecoveryPresenter
-import app.editors.manager.mvp.presenters.login.PersonalLoginPresenter
 import app.editors.manager.mvp.presenters.login.PersonalSignUpPresenter
 import app.editors.manager.mvp.presenters.login.WebDavSignInPresenter
 import app.editors.manager.mvp.presenters.main.CloudAccountPresenter
@@ -69,7 +68,6 @@ import app.editors.manager.ui.fragments.login.EnterprisePhoneFragment
 import app.editors.manager.ui.fragments.login.EnterprisePortalFragment
 import app.editors.manager.ui.fragments.login.EnterpriseSignInFragment
 import app.editors.manager.ui.fragments.login.EnterpriseSmsFragment
-import app.editors.manager.ui.fragments.login.PersonalPortalFragment
 import app.editors.manager.ui.fragments.main.CloudsFragment
 import app.editors.manager.ui.fragments.main.DocsBaseFragment
 import app.editors.manager.ui.fragments.main.WebViewerFragment
@@ -162,7 +160,6 @@ interface AppComponent : MessengerServiceDependencies {
     fun inject(enterpriseSignInPresenter: EnterpriseLoginPresenter?)
     fun inject(enterpriseSmsPresenter: EnterpriseSmsPresenter?)
     fun inject(enterpriseCreateSignInPresenter: EnterpriseCreateLoginPresenter?)
-    fun inject(personalSignInPresenter: PersonalLoginPresenter?)
     fun inject(personalSignUpPresenter: PersonalSignUpPresenter?)
     fun inject(enterpriseSSOPresenter: EnterpriseSSOPresenter?)
     fun inject(codesFragment: CountriesCodesFragment?)
@@ -170,7 +167,6 @@ interface AppComponent : MessengerServiceDependencies {
     fun inject(portalFragment: EnterprisePortalFragment?)
     fun inject(signInFragment: EnterpriseSignInFragment?)
     fun inject(enterpriseSmsFragment: EnterpriseSmsFragment?)
-    fun inject(personalPortalFragment: PersonalPortalFragment?)
     fun inject(webDavInterceptor: WebDavInterceptor?)
     fun inject(passwordRecoveryPresenter: PasswordRecoveryPresenter)
     fun inject(cloudsFragment: CloudsFragment)
