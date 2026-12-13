@@ -41,7 +41,6 @@ import app.editors.manager.mvp.presenters.login.EnterpriseCreateLoginPresenter
 import app.editors.manager.mvp.presenters.login.EnterpriseLoginPresenter
 import app.editors.manager.mvp.presenters.login.EnterpriseSSOPresenter
 import app.editors.manager.mvp.presenters.login.EnterpriseSmsPresenter
-import app.editors.manager.mvp.presenters.login.CloudStartPresenter
 import app.editors.manager.mvp.presenters.login.PasswordRecoveryPresenter
 import app.editors.manager.mvp.presenters.login.PersonalLoginPresenter
 import app.editors.manager.mvp.presenters.login.PersonalSignUpPresenter
@@ -174,7 +173,6 @@ interface AppComponent : MessengerServiceDependencies {
     fun inject(personalPortalFragment: PersonalPortalFragment?)
     fun inject(webDavInterceptor: WebDavInterceptor?)
     fun inject(passwordRecoveryPresenter: PasswordRecoveryPresenter)
-    fun inject(cloudStartPresenter: CloudStartPresenter)
     fun inject(cloudsFragment: CloudsFragment)
     fun inject(webDavLoginActivity: WebDavLoginActivity)
     fun inject(DocsDropboxFragment: DocsDropboxFragment)
