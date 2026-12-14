@@ -250,6 +250,20 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         viewBinding.appFloatingActionButton.visibility = View.GONE
         viewBinding.appFloatingActionButton.setOnClickListener { onFloatingButtonClick() }
         viewBinding.bottomNavigation.setOnItemSelectedListener(navigationListener)
+        viewBinding.navigationToggle.setOnClickListener {
+            val nav = viewBinding.bottomNavigation
+            if (nav.visibility == View.VISIBLE) {
+                nav.animate().alpha(0f).setDuration(180).withEndAction {
+                    nav.visibility = View.GONE
+                    nav.alpha = 1f
+                }.start()
+            } else {
+                nav.animate().cancel()
+                nav.alpha = 0f
+                nav.visibility = View.VISIBLE
+                nav.animate().alpha(1f).setDuration(250).start()
+            }
+        }
     }
 
     private fun initToolbar() {

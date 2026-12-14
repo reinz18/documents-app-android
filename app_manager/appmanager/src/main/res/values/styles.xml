@@ -11,7 +11,7 @@
 
     <style name="GridItemLayout.Card" parent="AppTheme">
         <item name="cardElevation">0dp</item>
-        <item name="cardCornerRadius">12dp</item>
+        <item name="cardCornerRadius">20dp</item>
         <item name="android:layout_margin">4dp</item>
         <item name="android:layout_width">match_parent</item>
         <item name="android:focusable">true</item>
@@ -72,4 +72,8 @@
         <item name="android:translationY">@dimen/default_margin_small</item>
     </style>
 
+    <style name="DokumenKu.Circle">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
 </resources>

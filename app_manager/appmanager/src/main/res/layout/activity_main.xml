@@ -29,7 +29,7 @@
         android:id="@+id/frame_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="?attr/actionBarSize"
+        android:layout_marginBottom="74dp"
         android:fitsSystemWindows="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
@@ -37,39 +37,53 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:orientation="vertical"
+        android:gravity="end|center_vertical"
+        android:paddingHorizontal="12dp"
+        android:paddingBottom="8dp"
+        android:orientation="horizontal"
         app:layout_insetEdge="bottom">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="6dp"
-            android:background="@drawable/drawable_bottom_nav_view_shadow" />
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/bottom_navigation"
             style="@style/Widget.Common.BottomNavigationView"
-            android:layout_width="match_parent"
-            android:layout_height="?attr/actionBarSize"
-            app:itemPaddingBottom="12dp"
-            app:itemPaddingTop="12dp"
-            app:labelVisibilityMode="labeled"
-            app:layout_behavior="app.editors.manager.ui.views.behaviors.BottomNavigationBehavior"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="58dp"
+            android:layout_marginEnd="8dp"
+            android:background="@drawable/dokumenku_navigation_pill"
+            android:visibility="gone"
+            app:itemPaddingBottom="8dp"
+            app:itemPaddingTop="8dp"
+            app:labelVisibilityMode="selected"
             app:menu="@menu/bottom_navigation" />
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/navigation_toggle"
+            android:layout_width="58dp"
+            android:layout_height="58dp"
+            android:contentDescription="@string/dokumenku_navigation"
+            android:src="@drawable/dokumenku_ic_navigation"
+            app:backgroundTint="@color/dokumenku_navigation_surface"
+            app:tint="@color/dokumenku_navigation_icon"
+            app:fabCustomSize="58dp"
+            app:shapeAppearanceOverlay="@style/DokumenKu.Circle" />
 
     </LinearLayout>
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/app_floating_action_button"
         style="@style/App.Fab.Style"
-        android:layout_width="@dimen/default_action_bottom_size"
-        android:layout_height="@dimen/default_action_bottom_size"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
         android:layout_gravity="bottom|end"
-        android:layout_margin="@dimen/screen_margin_large"
+        android:layout_marginEnd="15dp"
+        android:layout_marginBottom="82dp"
         android:clickable="true"
         android:focusable="true"
         android:scaleType="center"
         android:src="@drawable/ic_default_add"
-        app:fabSize="normal"
+        app:fabCustomSize="52dp"
+        app:shapeAppearanceOverlay="@style/DokumenKu.Circle"
         app:layout_anchorGravity="bottom|right|end"
         tools:ignore="ContentDescription" />
 
