@@ -25,7 +25,6 @@ import app.editors.manager.mvp.presenters.main.DocsBasePresenter
 import app.editors.manager.mvp.presenters.main.DocsOnDevicePresenter
 import app.editors.manager.mvp.presenters.main.OpenState
 import app.editors.manager.mvp.views.main.DocsOnDeviceView
-import app.editors.manager.ui.activities.login.PortalsActivity
 import app.editors.manager.ui.activities.main.ActionButtonFragment
 import app.editors.manager.ui.activities.main.IMainActivity
 import app.editors.manager.ui.dialogs.ActionBottomDialog
@@ -209,7 +208,7 @@ class DocsOnDeviceFragment : DocsBaseFragment(), DocsOnDeviceView, ActionButtonF
 
     override fun onContextButtonClick(contextItem: ExplorerContextItem) {
         when (contextItem) {
-            ExplorerContextItem.Upload -> presenter.upload()
+            ExplorerContextItem.Upload -> Unit
             ExplorerContextItem.Copy -> showFolderChooser(OperationsState.OperationType.COPY)
             ExplorerContextItem.Move -> showFolderChooser(OperationsState.OperationType.MOVE)
             is ExplorerContextItem.Delete -> showDeleteDialog(tag = DocsBasePresenter.TAG_DIALOG_DELETE_CONTEXT)
@@ -247,9 +246,6 @@ class DocsOnDeviceFragment : DocsBaseFragment(), DocsOnDeviceView, ActionButtonF
         showMediaActivity(state.explorer, state.isWebDav)
     }
 
-    override fun onShowPortals() {
-        PortalsActivity.showPortals(this)
-    }
 
     override fun setVisibilityActionButton(isShow: Boolean) {
         if (placeholderViews?.type == PlaceholderViews.Type.ACCESS) {

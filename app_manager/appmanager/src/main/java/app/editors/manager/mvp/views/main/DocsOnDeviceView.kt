@@ -11,7 +11,6 @@ import moxy.viewstate.strategy.StateStrategyType
 interface DocsOnDeviceView : DocsBaseView {
     fun onActionDialog()
     fun onRemoveItems(vararg items: Item)
-    fun onShowPortals()
     fun onOpenMedia(state: OpenState.Media)
 
     //Open file

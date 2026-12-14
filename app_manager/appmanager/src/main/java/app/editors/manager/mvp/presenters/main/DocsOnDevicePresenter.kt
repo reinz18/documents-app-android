@@ -329,19 +329,6 @@ class DocsOnDevicePresenter : DocsBasePresenter<DocsOnDeviceView, LocalFileProvi
         }
     }
 
-    fun upload() {
-        itemClicked?.let { item ->
-            context.accountOnline?.let {
-                Uri.fromFile(File(item.id))?.let { uri ->
-                    uploadToMy(uri)
-                }
-            } ?: run {
-                viewState.onShowPortals()
-            }
-        }
-
-    }
-
     @SuppressLint("MissingPermission")
     fun showMedia(uri: Uri) {
         viewState.onOpenMedia(OpenState.Media(getMediaFile(uri), false))
