@@ -72,7 +72,7 @@
         <item name="android:translationY">@dimen/default_margin_small</item>
     </style>
 
-    <style name="DokumenKu.Circle">
+    <style name="DokumenKu.Circle" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
