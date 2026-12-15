@@ -1,1 +1,28 @@
-<resources><color name="dokumenku_navigation_surface">#E3E3E8</color><color name="dokumenku_navigation_icon">#41434A</color><string name="dokumenku_navigation">Navigasi</string></resources>
+<resources>
+    <color name="dokumenku_navigation_surface">#E3E3E8</color>
+    <color name="dokumenku_navigation_icon">#41434A</color>
+    <color name="dokumenku_accent">#234D81</color>
+    <color name="dokumenku_brand_main">#182233</color>
+    <color name="dokumenku_card_surface">#F3F4F7</color>
+    <string name="dokumenku_brand_name" translatable="false">DokumenKu</string>
+    <string name="dokumenku_home" translatable="false">Home</string>
+    <string name="dokumenku_recent" translatable="false">Recent</string>
+    <string name="dokumenku_settings" translatable="false">Setting</string>
+    <string name="dokumenku_create">Buat baru</string>
+    <item type="id" name="menu_item_cloud" />
+    <style name="DokumenKu.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="itemActiveIndicatorStyle">@style/DokumenKu.NavigationIndicator</item>
+        <item name="android:background">@drawable/dokumenku_navigation_pill</item>
+        <item name="android:minHeight">0dp</item>
+    </style>
+    <style name="DokumenKu.NavigationIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:width">46dp</item>
+        <item name="android:height">24dp</item>
+        <item name="android:color">@color/dokumenku_card_surface</item>
+    </style>
+    <style name="DokumenKu.NavigationLabel" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:fontFamily">@font/dokumenku_sans</item>
+        <item name="fontFamily">@font/dokumenku_sans</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+</resources>

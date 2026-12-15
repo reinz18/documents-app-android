@@ -4,7 +4,11 @@ import android.app.LocaleManager
 import android.content.Context
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -15,7 +19,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -30,7 +38,6 @@ import app.editors.manager.viewModels.main.PasscodeViewModel
 import lib.compose.ui.screens.HelpAndFeedbackScreen
 import lib.compose.ui.theme.ManagerTheme
 import lib.compose.ui.views.AppArrowItem
-import lib.compose.ui.views.AppDivider
 import lib.compose.ui.views.AppHeaderItem
 import lib.compose.ui.views.AppScaffold
 import lib.compose.ui.views.AppSwitchItem
@@ -191,84 +198,117 @@ private fun AppSettingsScreen(
 ) {
     val context = LocalContext.current
 
-    Surface(color = MaterialTheme.colors.background, modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            AppHeaderItem(title = R.string.setting_title_wifi)
-            AppSwitchItem(
-                title = R.string.setting_wifi,
-                checked = settingsState.wifi,
-                onCheck = onWifiState,
-                dividerVisible = false
-            )
-            AppDivider()
-            AppHeaderItem(title = R.string.setting_title_sreen_on)
-            AppSwitchItem(
-                title = R.string.setting_screen_on,
-                checked = settingsState.keepScreenOn,
-                onCheck = onScreenOnState,
-                dividerVisible = false
-            )
-            AppDivider()
-            AppHeaderItem(title = R.string.app_settings_security)
-            AppArrowItem(
-                title = R.string.app_settings_passcode,
-                arrowVisible = true,
-                dividerVisible = false,
-                onClick = onPasscodeClick
-            )
-            AppDivider()
-            AppHeaderItem(title = R.string.settings_title_common)
-            AppArrowItem(
-                title = R.string.settings_clear_cache,
-                option = StringUtils.getFormattedSize(context, settingsState.cache),
-                dividerVisible = false,
-                enabled = settingsState.cache > 0
+    val family = FontFamily(Font(R.font.dokumenku_sans))
+    val type = MaterialTheme.typography
+    MaterialTheme(
+        colors = MaterialTheme.colors.copy(primary = colorResource(R.color.dokumenku_accent)),
+        typography = type.copy(
+            body1 = type.body1.copy(fontFamily = family),
+            body2 = type.body2.copy(fontFamily = family),
+            subtitle1 = type.subtitle1.copy(fontFamily = family),
+            subtitle2 = type.subtitle2.copy(fontFamily = family),
+            caption = type.caption.copy(fontFamily = family)
+        )
+    ) {
+        Surface(color = MaterialTheme.colors.background, modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                with(ClearCacheMessage.get(context)) {
-                    UiUtils.showQuestionDialog(
-                        context,
-                        title = title.orEmpty(),
-                        description = message,
-                        acceptListener = onCacheClear
+                SettingsCard {
+                    AppHeaderItem(title = R.string.setting_title_wifi)
+                    AppSwitchItem(
+                        title = R.string.setting_wifi,
+                        checked = settingsState.wifi,
+                        onCheck = onWifiState,
+                        dividerVisible = false
                     )
                 }
-            }
-            AppArrowItem(
-                title = lib.toolkit.base.R.string.settings_fonts_title,
-                dividerVisible = false,
-                onClick = onFontsClick,
-                option = settingsState.fonts.size.toString()
-            )
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                with(LocalContext.current.getSystemService(LocaleManager::class.java)) {
-                    val currentAppLocale = applicationLocales.get(0) ?: systemLocales.get(0)
+                SettingsCard {
+                    AppHeaderItem(title = R.string.setting_title_sreen_on)
+                    AppSwitchItem(
+                        title = R.string.setting_screen_on,
+                        checked = settingsState.keepScreenOn,
+                        onCheck = onScreenOnState,
+                        dividerVisible = false
+                    )
+                }
+                SettingsCard {
+                    AppHeaderItem(title = R.string.app_settings_security)
                     AppArrowItem(
-                        title = R.string.settings_language,
-                        option = currentAppLocale.displayLanguage.capitalize(currentAppLocale),
+                        title = R.string.app_settings_passcode,
+                        arrowVisible = true,
                         dividerVisible = false,
-                        onClick = onLocaleClick
+                        onClick = onPasscodeClick
+                    )
+                }
+                SettingsCard {
+                    AppHeaderItem(title = R.string.settings_title_common)
+                    AppArrowItem(
+                        title = R.string.settings_clear_cache,
+                        option = StringUtils.getFormattedSize(context, settingsState.cache),
+                        dividerVisible = false,
+                        enabled = settingsState.cache > 0
+                    ) {
+                        with(ClearCacheMessage.get(context)) {
+                            UiUtils.showQuestionDialog(
+                                context,
+                                title = title.orEmpty(),
+                                description = message,
+                                acceptListener = onCacheClear
+                            )
+                        }
+                    }
+                    AppArrowItem(
+                        title = lib.toolkit.base.R.string.settings_fonts_title,
+                        dividerVisible = false,
+                        onClick = onFontsClick,
+                        option = settingsState.fonts.size.toString()
+                    )
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        with(LocalContext.current.getSystemService(LocaleManager::class.java)) {
+                            val currentAppLocale = applicationLocales.get(0) ?: systemLocales.get(0)
+                            AppArrowItem(
+                                title = R.string.settings_language,
+                                option = currentAppLocale.displayLanguage.capitalize(currentAppLocale),
+                                dividerVisible = false,
+                                onClick = onLocaleClick
+                            )
+                        }
+                    }
+                    AppArrowItem(
+                        title = R.string.app_settings_color_theme,
+                        option = getThemeString(settingsState.themeMode)?.let { stringResource(id = it) },
+                        dividerVisible = false,
+                        onClick = onThemeClick
+                    )
+                    AppArrowItem(
+                        title = lib.toolkit.base.R.string.help_and_feedback_title,
+                        arrowVisible = true,
+                        dividerVisible = false,
+                        onClick = onHelpAndFeedbackClick
+                    )
+                    AppArrowItem(
+                        title = R.string.about_title,
+                        arrowVisible = true,
+                        dividerVisible = false,
+                        onClick = onAboutClick
                     )
                 }
             }
-            AppArrowItem(
-                title = R.string.app_settings_color_theme,
-                option = getThemeString(settingsState.themeMode)?.let { stringResource(id = it) },
-                dividerVisible = false,
-                onClick = onThemeClick
-            )
-            AppArrowItem(
-                title = lib.toolkit.base.R.string.help_and_feedback_title,
-                arrowVisible = true,
-                dividerVisible = false,
-                onClick = onHelpAndFeedbackClick
-            )
-            AppArrowItem(
-                title = R.string.about_title,
-                arrowVisible = true,
-                dividerVisible = false,
-                onClick = onAboutClick
-            )
         }
+    }
+}
+
+@Composable
+private fun SettingsCard(content: @Composable () -> Unit) {
+    Surface(
+        color = colorResource(R.color.dokumenku_card_surface),
+        contentColor = MaterialTheme.colors.onSurface,
+        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(content = { content() })
     }
 }
 

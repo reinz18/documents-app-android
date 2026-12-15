@@ -250,20 +250,6 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         viewBinding.appFloatingActionButton.visibility = View.GONE
         viewBinding.appFloatingActionButton.setOnClickListener { onFloatingButtonClick() }
         viewBinding.bottomNavigation.setOnItemSelectedListener(navigationListener)
-        viewBinding.navigationToggle.setOnClickListener {
-            val nav = viewBinding.bottomNavigation
-            if (nav.visibility == View.VISIBLE) {
-                nav.animate().alpha(0f).setDuration(180).withEndAction {
-                    nav.visibility = View.GONE
-                    nav.alpha = 1f
-                }.start()
-            } else {
-                nav.animate().cancel()
-                nav.alpha = 0f
-                nav.visibility = View.VISIBLE
-                nav.animate().alpha(1f).setDuration(250).start()
-            }
-        }
     }
 
     private fun initToolbar() {
@@ -272,7 +258,6 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         viewBinding.appBarToolbar.toolbar.setNavigationOnClickListener {
             onBackPressed()
         }
-        viewBinding.bottomNavigation.menu.findItem(R.id.menu_item_cloud).isVisible = false
         viewBinding.appBarToolbar.showAccount(false)
     }
 
@@ -280,14 +265,23 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         presenter.init()
 
         if (savedInstanceState != null) {
-            viewBinding.bottomNavigation.selectedItemId = savedInstanceState.getInt(FRAGMENT_KEY).takeIf { it == R.id.menu_item_recent || it == R.id.menu_item_on_device || it == R.id.menu_item_settings } ?: R.id.menu_item_on_device
+            selectNavigation(savedInstanceState.getInt(FRAGMENT_KEY).takeIf { it == R.id.menu_item_recent || it == R.id.menu_item_on_device || it == R.id.menu_item_settings } ?: R.id.menu_item_on_device)
             viewBinding.appBarToolbar.bind()
             return
         }
 
-        viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
+        selectNavigation(R.id.menu_item_on_device)
 
         checkNotification()
+    }
+
+    // The first menu entry is Home; open it even if Material already marks it selected.
+    private fun selectNavigation(itemId: Int) {
+        if (viewBinding.bottomNavigation.selectedItemId == itemId) {
+            navigate(itemId)
+        } else {
+            viewBinding.bottomNavigation.selectedItemId = itemId
+        }
     }
 
     private fun checkNotification() {
@@ -637,6 +631,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         intent?.categories?.contains(Intent.CATEGORY_LAUNCHER) == true && intent.extras?.contains(URL_KEY) == true
 
     private fun navigate(itemId: Int) {
+        if (itemId != R.id.menu_item_on_device) showActionButton(false)
         when (itemId) {
             R.id.menu_item_recent -> showRecentFragment()
             R.id.menu_item_on_device -> showOnDeviceFragment()

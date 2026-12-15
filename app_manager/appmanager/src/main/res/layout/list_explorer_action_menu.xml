@@ -20,6 +20,19 @@
 
             <include layout="@layout/include_bottom_sheet_divider" />
 
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/dokumenku_create_title"
+                style="@style/Widget.Common.TextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="20dp"
+                android:paddingTop="8dp"
+                android:paddingBottom="8dp"
+                android:fontFamily="@font/dokumenku_sans"
+                android:textSize="20sp"
+                android:text="@string/dokumenku_create"
+                android:visibility="gone" />
+
             <LinearLayout
                 android:id="@+id/list_explorer_action_docs"
                 style="@style/ContextListItemLayout">
@@ -31,6 +44,7 @@
 
                 <com.google.android.material.textview.MaterialTextView
                     style="@style/Widget.Common.TextView"
+                    android:fontFamily="@font/dokumenku_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/list_action_doc" />
@@ -48,6 +62,7 @@
 
                 <com.google.android.material.textview.MaterialTextView
                     style="@style/Widget.Common.TextView"
+                    android:fontFamily="@font/dokumenku_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/list_action_sheet" />
@@ -64,6 +79,7 @@
 
                 <com.google.android.material.textview.MaterialTextView
                     style="@style/Widget.Common.TextView"
+                    android:fontFamily="@font/dokumenku_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/list_action_presentation" />
@@ -79,6 +95,7 @@
 
                 <androidx.appcompat.widget.AppCompatTextView
                     style="@style/Widget.Common.TextView"
+                    android:fontFamily="@font/dokumenku_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/list_action_folder" />
@@ -95,6 +112,7 @@
 
                 <com.google.android.material.textview.MaterialTextView
                     style="@style/Widget.Common.TextView"
+                    android:fontFamily="@font/dokumenku_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/list_action_doc_from_photo" />
@@ -119,6 +137,7 @@
 
                 <com.google.android.material.textview.MaterialTextView
                     style="@style/Widget.Common.TextView"
+                    android:fontFamily="@font/dokumenku_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/list_action_photo" />
@@ -136,6 +155,7 @@
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/list_explorer_action_upload_text"
                     style="@style/Widget.Common.TextView"
+                    android:fontFamily="@font/dokumenku_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/list_action_upload" />
@@ -153,6 +173,7 @@
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/list_explorer_action_import_text"
                     style="@style/Widget.Common.TextView"
+                    android:fontFamily="@font/dokumenku_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/list_action_import" />
@@ -177,6 +198,7 @@
 
                 <com.google.android.material.textview.MaterialTextView
                     style="@style/Widget.Common.TextView"
+                    android:fontFamily="@font/dokumenku_sans"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/list_action_storage" />

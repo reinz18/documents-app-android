@@ -10,9 +10,9 @@
     <item android:drawable="@color/colorBackground"/>
 
     <item
-        android:width="96dp"
-        android:height="96dp"
-        android:drawable="@drawable/image_eurooffice_logo"
+        android:width="220dp"
+        android:height="54dp"
+        android:drawable="@drawable/dokumenku_wordmark"
         android:gravity="center" />
 
 </layer-list>

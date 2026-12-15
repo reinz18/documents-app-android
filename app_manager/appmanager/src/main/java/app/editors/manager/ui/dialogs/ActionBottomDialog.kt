@@ -111,6 +111,7 @@ class ActionBottomDialog : BaseBottomDialog() {
         }
 
         viewBinding?.let {
+            it.dokumenkuCreateTitle.isVisible = isLocal
             it.viewLineSeparatorStorage.viewLineSeparator.isVisible = isThirdParty
             it.listExplorerActionStorage.isVisible = isThirdParty
 

@@ -10,6 +10,14 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.TextPaint
+import android.text.style.AbsoluteSizeSpan
+import android.text.style.ForegroundColorSpan
+import android.text.style.MetricAffectingSpan
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts
@@ -150,6 +158,25 @@ class DocsOnDeviceFragment : DocsBaseFragment(), DocsOnDeviceView, ActionButtonF
 
     override fun onActionBarTitle(title: String) {
         setActionBarTitle(title)
+        if (isVisible && title == getString(R.string.fragment_on_device_title)) {
+            val context = requireContext()
+            val typeface = ResourcesCompat.getFont(context, R.font.dokumenku_brand)
+            val wordmark = SpannableString(getString(R.string.dokumenku_brand_name)).apply {
+                val spanFlags = Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                setSpan(AbsoluteSizeSpan(26, true), 0, length, spanFlags)
+                setSpan(ForegroundColorSpan(ContextCompat.getColor(context, R.color.dokumenku_brand_main)),
+                    0, 7, spanFlags)
+                setSpan(ForegroundColorSpan(ContextCompat.getColor(context, R.color.dokumenku_accent)),
+                    7, length, spanFlags)
+                typeface?.let { face ->
+                    setSpan(object : MetricAffectingSpan() {
+                        override fun updateDrawState(paint: TextPaint) { paint.typeface = face }
+                        override fun updateMeasureState(paint: TextPaint) { paint.typeface = face }
+                    }, 0, length, spanFlags)
+                }
+            }
+            supportActionBar?.title = wordmark
+        }
     }
 
     override fun onActionButtonClick(buttons: ActionBottomDialog.Buttons?) {
@@ -311,7 +338,7 @@ class DocsOnDeviceFragment : DocsBaseFragment(), DocsOnDeviceView, ActionButtonF
 
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> {
                 if (!Environment.isExternalStorageManager()) {
-                    setActionBarTitle(getString(R.string.fragment_on_device_title))
+                    onActionBarTitle(getString(R.string.fragment_on_device_title))
                     onStateUpdateRoot(true)
                     swipeRefreshLayout?.isEnabled = false
                     mainItem?.isVisible = false
