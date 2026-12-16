@@ -95,6 +95,16 @@ class PlaceholderViews(val view: View?) {
         }
     }
 
+    fun showCompactRecent(onClick: () -> Unit) {
+        type = Type.EMPTY
+        setVisibility(true)
+        binding.placeholderText.isVisible = false
+        with(binding.composeView) {
+            isVisible = true
+            setContent { ManagerTheme { app.editors.manager.ui.compose.compact.CompactRecentEmpty(onClick) } }
+        }
+    }
+
     private fun showComposePlaceholder(type: Type, onClick: () -> Unit) {
         setVisibility(true)
         with(binding.composeView) {

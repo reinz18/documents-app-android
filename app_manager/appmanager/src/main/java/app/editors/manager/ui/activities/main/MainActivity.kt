@@ -9,7 +9,6 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.view.MenuItem
 import android.view.View
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
@@ -32,6 +31,8 @@ import app.editors.manager.mvp.presenters.main.MainActivityPresenter
 import app.editors.manager.mvp.views.main.MainActivityView
 import app.editors.manager.ui.activities.base.BaseAppActivity
 import app.editors.manager.ui.dialogs.fragments.FormCompletedDialogFragment
+import app.editors.manager.ui.fragments.main.CompactHomeFragment
+import app.editors.manager.ui.dialogs.ActionBottomDialog
 import app.editors.manager.ui.fragments.main.DocsOnDeviceFragment
 import app.editors.manager.ui.fragments.main.DocsRecentFragment
 import app.editors.manager.ui.fragments.main.MainPagerFragment
@@ -121,11 +122,11 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
 
     private lateinit var viewBinding: ActivityMainBinding
 
-    private val navigationListener: (item: MenuItem) -> Boolean = { item ->
+    private val navigationListener: (Int) -> Boolean = { item ->
         if (presenter.isDialogOpen) {
             false
         } else {
-            navigate(item.itemId)
+            navigate(item)
             true
         }
     }
@@ -247,6 +248,13 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
     }
 
     private fun initViews() {
+        window.statusBarColor = androidx.core.content.ContextCompat.getColor(this, R.color.compact_background)
+        window.navigationBarColor = androidx.core.content.ContextCompat.getColor(this, R.color.compact_background)
+        val light = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK != android.content.res.Configuration.UI_MODE_NIGHT_YES
+        androidx.core.view.WindowCompat.getInsetsController(window, viewBinding.root).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
         viewBinding.appFloatingActionButton.visibility = View.GONE
         viewBinding.appFloatingActionButton.setOnClickListener { onFloatingButtonClick() }
         viewBinding.bottomNavigation.setOnItemSelectedListener(navigationListener)
@@ -265,12 +273,17 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         presenter.init()
 
         if (savedInstanceState != null) {
-            selectNavigation(savedInstanceState.getInt(FRAGMENT_KEY).takeIf { it == R.id.menu_item_recent || it == R.id.menu_item_on_device || it == R.id.menu_item_settings } ?: R.id.menu_item_on_device)
+            val selected = savedInstanceState.getInt(FRAGMENT_KEY).takeIf { it == R.id.menu_item_recent || it == R.id.menu_item_on_device || it == R.id.menu_item_settings } ?: R.id.menu_item_on_device
+            viewBinding.bottomNavigation.setSelectionSilently(selected)
+            val restored = supportFragmentManager.findFragmentById(R.id.frame_container)
+            if (restored == null) navigate(selected)
+            else showCompactSubToolbar(restored is DocsOnDeviceFragment)
             viewBinding.appBarToolbar.bind()
             return
         }
 
-        selectNavigation(R.id.menu_item_on_device)
+        if (intent.hasExtra("create_type")) openDeviceFromHome(null)
+        else selectNavigation(R.id.menu_item_on_device)
 
         checkNotification()
     }
@@ -330,7 +343,8 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
     override fun showAccount(isShow: Boolean) {
         //        presenter.isDialogOpen = true
         viewBinding.appBarToolbar.showAccount(false)
-        viewBinding.appBarLayout.elevation = toolbarElevation
+        viewBinding.appBarLayout.elevation = if (viewBinding.appBarToolbar.isVisible) toolbarElevation else 0f
+        if (!viewBinding.appBarToolbar.isVisible) viewBinding.appBarLayout.stateListAnimator = null
     }
 
     override fun onLocaleConfirmation() {
@@ -342,7 +356,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
     override fun signInAndOpenDeeplink(portal: String, email: String, uri: Uri) = Unit
 
     override fun showActionButton(isShow: Boolean) {
-        viewBinding.appFloatingActionButton.visibility = if (isShow) View.VISIBLE else View.GONE
+        viewBinding.appFloatingActionButton.visibility = if (isShow && viewBinding.appBarToolbar.isVisible) View.VISIBLE else View.GONE
     }
 
     override fun onAcceptClick(dialogs: CommonDialog.Dialogs?, value: String?, tag: String?) {
@@ -478,46 +492,48 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
 
     override fun onSwitchAccount() = Unit
 
-    private fun showOnDeviceFragment() {
-        if (supportFragmentManager.findFragmentByTag(DocsOnDeviceFragment.TAG) != null) {
-            return
+    fun showCompactSubToolbar(show: Boolean, keepBrand: Boolean = false) {
+        viewBinding.compactBrand.isVisible = !show || keepBrand
+        viewBinding.appBarToolbar.isVisible = show
+        viewBinding.appBarLayout.stateListAnimator = null
+        viewBinding.appBarLayout.elevation = if (show) toolbarElevation else 0f
+        viewBinding.appBarLayout.setExpanded(true, false)
+        if (!show) {
+            showActionButton(false)
+            setToolbarInfo(null)
+            showNavigationButton(false)
         }
-        hidePagerFragment()
-        val fragment = DocsOnDeviceFragment.newInstance()
-        supportFragmentManager.beginTransaction().apply {
-            add(R.id.frame_container, fragment, DocsOnDeviceFragment.TAG)
-            show(fragment)
-        }.commit()
     }
 
-    private fun showRecentFragment() {
-        if (supportFragmentManager.findFragmentByTag(DocsRecentFragment.TAG) != null) {
-            return
+    private fun showRoot(fragment: androidx.fragment.app.Fragment, tag: String, toolbar: Boolean) {
+        if (supportFragmentManager.isStateSaved) return
+        showCompactSubToolbar(toolbar)
+        if (supportFragmentManager.findFragmentById(R.id.frame_container)?.tag != tag) {
+            supportFragmentManager.beginTransaction().replace(R.id.frame_container, fragment, tag).commit()
         }
-        hidePagerFragment()
-        val fragment = DocsRecentFragment.newInstance()
-        supportFragmentManager.beginTransaction().apply {
-            add(R.id.frame_container, fragment, DocsRecentFragment.TAG)
-            show(fragment)
-        }.commit()
     }
 
+    private fun showHomeFragment() = showRoot(CompactHomeFragment(), CompactHomeFragment.TAG, false)
 
-    private fun showSettingsFragment() {
-        if (supportFragmentManager.findFragmentByTag(AppSettingsFragment.TAG) != null) {
-            return
-        }
-        hidePagerFragment()
-        val fragment = AppSettingsFragment.newInstance()
-        supportFragmentManager.beginTransaction().apply {
-            add(R.id.frame_container, fragment, AppSettingsFragment.TAG)
-            show(fragment)
-        }.commit()
+    fun openDeviceFromHome(action: ActionBottomDialog.Buttons?) {
+        if (supportFragmentManager.isStateSaved) return
+        viewBinding.bottomNavigation.setSelectionSilently(R.id.menu_item_on_device)
+        showRoot(DocsOnDeviceFragment.newInstance(action), DocsOnDeviceFragment.TAG, true)
     }
+
+    private fun showRecentFragment() = showRoot(DocsRecentFragment.newInstance(), DocsRecentFragment.TAG, false)
+
+    private fun showSettingsFragment() = showRoot(AppSettingsFragment.newInstance(), AppSettingsFragment.TAG, false)
 
     override fun showOnCloudFragment() {
-        viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
-        showOnDeviceFragment()
+        viewBinding.bottomNavigation.setSelectionSilently(R.id.menu_item_on_device)
+        showHomeFragment()
+    }
+
+    override fun onBackPressed() {
+        if (supportFragmentManager.findFragmentById(R.id.frame_container) is DocsOnDeviceFragment) {
+            if (!isFragmentBackPress()) showHomeFragment()
+        } else super.onBackPressed()
     }
 
     override fun onLogOut() {
@@ -631,12 +647,12 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         intent?.categories?.contains(Intent.CATEGORY_LAUNCHER) == true && intent.extras?.contains(URL_KEY) == true
 
     private fun navigate(itemId: Int) {
-        if (itemId != R.id.menu_item_on_device) showActionButton(false)
+        showActionButton(false)
         when (itemId) {
             R.id.menu_item_recent -> showRecentFragment()
-            R.id.menu_item_on_device -> showOnDeviceFragment()
+            R.id.menu_item_on_device -> showHomeFragment()
             R.id.menu_item_settings -> showSettingsFragment()
-            R.id.menu_item_cloud -> showOnDeviceFragment()
+            R.id.menu_item_cloud -> showHomeFragment()
         }
     }
 

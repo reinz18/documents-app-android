@@ -10,6 +10,16 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Menu
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import app.editors.manager.ui.compose.compact.CompactHeading
+import lib.compose.ui.theme.ManagerTheme
 import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
@@ -105,6 +115,22 @@ class DocsRecentFragment : DocsBaseFragment(), DocsRecentView {
             }
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        val list = requireNotNull(super.onCreateView(inflater, container, savedInstanceState))
+        return LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(ContextCompat.getColor(context, R.color.compact_background))
+            addView(ComposeView(context).apply {
+                setContent { ManagerTheme {
+                    androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                        CompactHeading(R.string.compact_recent, R.string.compact_recent_desc)
+                    }
+                } }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -232,12 +258,14 @@ class DocsRecentFragment : DocsBaseFragment(), DocsRecentView {
 
     private fun setRecent(recent: List<Recent>) {
         setMenuVisibility(true)
+        (requireActivity() as? MainActivity)?.showCompactSubToolbar(true, keepBrand = true)
         presenter.updateFiles(recent)
     }
 
     private fun setEmpty() {
         setMenuVisibility(false)
-        placeholderViews?.setTemplatePlaceholder(PlaceholderViews.Type.EMPTY)
+        (requireActivity() as? MainActivity)?.showCompactSubToolbar(false)
+        placeholderViews?.showCompactRecent { (requireActivity() as? MainActivity)?.openDeviceFromHome(null) }
     }
 
     override fun onStateUpdateFilter(isFilter: Boolean, value: String?) {

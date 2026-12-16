@@ -185,7 +185,7 @@
 
     <!-- Common -->
     <string name="dialogs_common_ok_button">ACCEPT</string>
-    <string name="dialogs_common_cancel_button" tools:ignore="ButtonCase">CANCEL</string>
+    <string name="dialogs_common_cancel_button" tools:ignore="ButtonCase">Batal</string>
     <string name="dialogs_common_close">Close</string>
     <string name="dialogs_check_portal_header_text">Check portal capabilities</string>
     <string name="dialogs_sign_in_portal_header_text">Sign in to portal</string>
@@ -254,13 +254,13 @@
 
     <!-- Edit -->
     <string name="dialogs_edit_rename_title">Rename</string>
-    <string name="dialogs_edit_hint">Enter title</string>
-    <string name="dialogs_edit_create_sheet">New spreadsheet</string>
-    <string name="dialogs_edit_create_presentation">New presentation</string>
-    <string name="dialogs_edit_create_docs">New document</string>
-    <string name="dialogs_edit_create_folder">New folder</string>
+    <string name="dialogs_edit_hint">Nama</string>
+    <string name="dialogs_edit_create_sheet">Spreadsheet baru</string>
+    <string name="dialogs_edit_create_presentation">Presentasi baru</string>
+    <string name="dialogs_edit_create_docs">Dokumen baru</string>
+    <string name="dialogs_edit_create_folder">Folder baru</string>
     <string name="dialogs_edit_forbidden_symbols">Do not use these symbols\u0020</string>
-    <string name="dialogs_edit_accept_create">CREATE</string>
+    <string name="dialogs_edit_accept_create">Buat</string>
     <string name="dialogs_edit_accept_rename">RENAME</string>
     <string name="dialogs_edit_feedback_title">Feedback</string>
     <string name="dialogs_edit_feedback_rate_title">Would you mind sending us feedback?</string>
@@ -281,7 +281,7 @@
     <string name="fragment_clouds_storage_title">Connect to storage</string>
     <string name="fragment_clouds_eurooffice_item">Euro-Office</string>
     <string name="fragment_recent_title">Recent</string>
-    <string name="fragment_on_device_title">On Device</string>
+    <string name="fragment_on_device_title">Perangkat</string>
     <string name="fragment_profile_title">Profile</string>
     <string name="fragment_templates_title">Templates</string>
 
@@ -297,7 +297,7 @@
     <string name="navigation_drawer_menu_help">Help</string>
     <string name="navigation_drawer_menu_logout">Log out</string>
     <string name="navigation_drawer_menu_sign_in">Sign in</string>
-    <string name="settings_item_title">Settings</string>
+    <string name="settings_item_title">Pengaturan</string>
     <string name="settings_item_change_account">Change account</string>
     <string name="settings_clear_cache">Clear cache</string>
     <string name="settings_title_common">Common</string>
@@ -754,8 +754,8 @@ In online mode, use real-time co-editing features of Euro-Office to work on docu
 
     <string name="app_settings_analytic_title">Help improve the product</string>
     <string name="app_settings_analytic">Share app analytics</string>
-    <string name="app_manage_files_title">Access to file management</string>
-    <string name="app_manage_files_description">To edit and create documents locally, you need to allow the app to access files on your device.</string>
+    <string name="app_manage_files_title">Akses file perangkat</string>
+    <string name="app_manage_files_description">Untuk membuat dan mengedit dokumen secara lokal, izinkan DokumenKu mengakses file pada perangkat Anda.</string>
 
     <string name="app_settings_security">Security</string>
     <string name="app_settings_passcode">Passcode lock</string>

@@ -1,0 +1,17 @@
+<resources>
+    <color name="compact_background">#F4F6FA</color>
+    <color name="compact_surface">#FFFFFF</color>
+    <color name="compact_primary_text">#20242A</color>
+    <color name="compact_secondary_text">#666A73</color>
+    <color name="compact_divider">#F1F2F5</color>
+    <color name="compact_nav">#E2E4E7</color>
+    <color name="compact_accent">#435F9B</color>
+    <color name="compact_accent_container">#DCE5FC</color>
+    <color name="compact_icon_surface">#E9EDF3</color>
+    <color name="compact_word_bg">#DDE7FC</color>
+    <color name="compact_word">#3565A7</color>
+    <color name="compact_excel_bg">#D4EADC</color>
+    <color name="compact_excel">#286B4A</color>
+    <color name="compact_slides_bg">#FCE0D1</color>
+    <color name="compact_slides">#9B4C35</color>
+</resources>

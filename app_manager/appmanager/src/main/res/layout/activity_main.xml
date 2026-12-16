@@ -6,6 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="@color/compact_background"
     android:theme="@style/AppTheme">
 
     <com.google.android.material.appbar.AppBarLayout
@@ -13,13 +14,21 @@
         style="@style/Widget.Common.AppBarLayout"
         android:layout_width="match_parent"
         android:animateLayoutChanges="true"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:background="@color/compact_background"
+        android:elevation="0dp">
+
+        <app.editors.manager.ui.views.custom.CompactBrandView
+            android:id="@+id/compact_brand"
+            android:layout_width="match_parent"
+            android:layout_height="68dp" />
 
         <app.editors.manager.ui.views.custom.MainToolbar
             android:id="@+id/app_bar_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:minHeight="?attr/actionBarSize" />
+            android:minHeight="?attr/actionBarSize"
+            android:visibility="gone" />
 
         <include android:id="@+id/infoLayout" layout="@layout/include_toolbar_info" />
 
@@ -54,28 +63,17 @@
         android:clipToPadding="false"
         app:layout_insetEdge="bottom">
 
-        <com.google.android.material.bottomnavigation.BottomNavigationView
+        <app.editors.manager.ui.views.custom.CompactNavigationView
             android:id="@+id/bottom_navigation"
-            style="@style/DokumenKu.BottomNavigation"
             android:layout_width="0dp"
             android:layout_height="50dp"
             android:layout_marginBottom="6dp"
             android:background="@drawable/dokumenku_navigation_pill"
-            android:elevation="2dp"
+            android:elevation="3dp"
             app:layout_constraintWidth_percent="0.65"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:labelVisibilityMode="selected"
-            app:itemHorizontalTranslationEnabled="false"
-            app:itemIconSize="22dp"
-            app:itemPaddingTop="2dp"
-            app:itemPaddingBottom="2dp"
-            app:itemIconTint="@color/dokumenku_navigation_tint"
-            app:itemTextColor="@color/dokumenku_navigation_tint"
-            app:itemTextAppearanceActive="@style/DokumenKu.NavigationLabel"
-            app:itemTextAppearanceInactive="@style/DokumenKu.NavigationLabel"
-            app:menu="@menu/bottom_navigation" />
+            app:layout_constraintBottom_toBottomOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

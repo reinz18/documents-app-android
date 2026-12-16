@@ -19,6 +19,7 @@
     <string name="app_url_help" translatable="false">https://github.com/Euro-Office</string>
 
     <string-array name="app_locales">
+        <item>id</item>
         <item>cs</item>
         <item>de</item>
         <item>en_US</item>

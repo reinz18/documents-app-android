@@ -58,6 +58,36 @@ class DocsOnDeviceFragment : DocsBaseFragment(), DocsOnDeviceView, ActionButtonF
     override lateinit var presenter: DocsOnDevicePresenter
     private var activity: IMainActivity? = null
     private var preferenceTool: PreferenceTool? = null
+    private var pendingHomeAction: ActionBottomDialog.Buttons? = null
+    private var homeActionReady = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val action = if (savedInstanceState != null) savedInstanceState.getString(KEY_HOME_ACTION)
+            else arguments?.getString(KEY_HOME_ACTION)
+        pendingHomeAction = action?.let { runCatching { ActionBottomDialog.Buttons.valueOf(it) }.getOrNull() }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(KEY_HOME_ACTION, pendingHomeAction?.name)
+        super.onSaveInstanceState(outState)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        maybeRunHomeAction()
+    }
+
+    private fun maybeRunHomeAction() {
+        if (!isResumed || !homeActionReady) return
+        val action = pendingHomeAction ?: return
+        val currentView = view ?: return
+        pendingHomeAction = null
+        currentView.post {
+            if (isResumed && isAdded && view === currentView) onActionButtonClick(action)
+            else pendingHomeAction = action
+        }
+    }
 
     private val importFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { data: Uri? ->
         data?.let { presenter.import(it) }
@@ -130,7 +160,7 @@ class DocsOnDeviceFragment : DocsBaseFragment(), DocsOnDeviceView, ActionButtonF
     override fun onStateUpdateRoot(isRoot: Boolean) {
         activity?.apply {
             setAppBarStates(false)
-            showNavigationButton(!isRoot)
+            showNavigationButton(true)
             showAccount(false)
         }
     }
@@ -279,6 +309,7 @@ class DocsOnDeviceFragment : DocsBaseFragment(), DocsOnDeviceView, ActionButtonF
     }
 
     override fun setVisibilityActionButton(isShow: Boolean) {
+        homeActionReady = false
         if (placeholderViews?.type == PlaceholderViews.Type.ACCESS) {
             activity?.showActionButton(false)
         } else {
@@ -289,6 +320,8 @@ class DocsOnDeviceFragment : DocsBaseFragment(), DocsOnDeviceView, ActionButtonF
                 }
             }
             activity?.showActionButton(isShow)
+            homeActionReady = isShow
+            maybeRunHomeAction()
         }
     }
 
@@ -421,8 +454,12 @@ class DocsOnDeviceFragment : DocsBaseFragment(), DocsOnDeviceView, ActionButtonF
 
         private const val KEY_SHORTCUT = "create_type"
 
-        fun newInstance(): DocsOnDeviceFragment {
-            return DocsOnDeviceFragment()
+        private const val KEY_HOME_ACTION = "compact_home_action"
+
+        fun newInstance(action: ActionBottomDialog.Buttons? = null): DocsOnDeviceFragment {
+            return DocsOnDeviceFragment().apply {
+                arguments = Bundle().apply { putString(KEY_HOME_ACTION, action?.name) }
+            }
         }
     }
 }

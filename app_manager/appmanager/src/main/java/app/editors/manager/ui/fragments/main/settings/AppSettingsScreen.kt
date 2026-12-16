@@ -14,6 +14,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
+import androidx.compose.material.Switch
+import androidx.compose.material.SwitchDefaults
+import app.editors.manager.ui.compose.compact.*
+import app.editors.manager.ui.views.custom.CompactColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -198,117 +202,51 @@ private fun AppSettingsScreen(
 ) {
     val context = LocalContext.current
 
-    val family = FontFamily(Font(R.font.dokumenku_sans))
-    val type = MaterialTheme.typography
-    MaterialTheme(
-        colors = MaterialTheme.colors.copy(primary = colorResource(R.color.dokumenku_accent)),
-        typography = type.copy(
-            body1 = type.body1.copy(fontFamily = family),
-            body2 = type.body2.copy(fontFamily = family),
-            subtitle1 = type.subtitle1.copy(fontFamily = family),
-            subtitle2 = type.subtitle2.copy(fontFamily = family),
-            caption = type.caption.copy(fontFamily = family)
-        )
-    ) {
-        Surface(color = MaterialTheme.colors.background, modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SettingsCard {
-                    AppHeaderItem(title = R.string.setting_title_wifi)
-                    AppSwitchItem(
-                        title = R.string.setting_wifi,
-                        checked = settingsState.wifi,
-                        onCheck = onWifiState,
-                        dividerVisible = false
-                    )
-                }
-                SettingsCard {
-                    AppHeaderItem(title = R.string.setting_title_sreen_on)
-                    AppSwitchItem(
-                        title = R.string.setting_screen_on,
-                        checked = settingsState.keepScreenOn,
-                        onCheck = onScreenOnState,
-                        dividerVisible = false
-                    )
-                }
-                SettingsCard {
-                    AppHeaderItem(title = R.string.app_settings_security)
-                    AppArrowItem(
-                        title = R.string.app_settings_passcode,
-                        arrowVisible = true,
-                        dividerVisible = false,
-                        onClick = onPasscodeClick
-                    )
-                }
-                SettingsCard {
-                    AppHeaderItem(title = R.string.settings_title_common)
-                    AppArrowItem(
-                        title = R.string.settings_clear_cache,
-                        option = StringUtils.getFormattedSize(context, settingsState.cache),
-                        dividerVisible = false,
-                        enabled = settingsState.cache > 0
-                    ) {
+    val theme = when (settingsState.themeMode) {
+        AppCompatDelegate.MODE_NIGHT_NO -> R.string.compact_theme_light
+        AppCompatDelegate.MODE_NIGHT_YES -> R.string.compact_theme_dark
+        else -> R.string.compact_theme_system
+    }
+    val language = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val selected = context.getSystemService(LocaleManager::class.java).applicationLocales.get(0)
+        selected?.displayLanguage?.replaceFirstChar { it.uppercase() } ?: stringResource(R.string.compact_indonesian)
+    } else stringResource(R.string.compact_indonesian)
+    Surface(color = colorResource(R.color.compact_background), modifier = Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)) {
+            CompactHeading(R.string.compact_settings, R.string.compact_settings_desc)
+            CompactGroup(R.string.compact_appearance) {
+                CompactRow(R.drawable.ic_compact_sun, R.string.compact_theme, stringResource(theme), onClick = onThemeClick)
+                CompactDivider()
+                CompactRow(R.drawable.ic_compact_palette, R.string.compact_dynamic,
+                    stringResource(CompactColors.label(context)), onClick = { CompactColors.choose(context) })
+                CompactDivider()
+                CompactRow(R.drawable.ic_compact_globe, R.string.compact_language, language,
+                    onClick = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) onLocaleClick else null)
+            }
+            CompactGroup(R.string.compact_preferences) {
+                CompactRow(R.drawable.ic_compact_phone, R.string.compact_keep_screen, stringResource(R.string.compact_keep_screen_desc),
+                    trailing = { Switch(checked = settingsState.keepScreenOn, onCheckedChange = onScreenOnState,
+                        colors = SwitchDefaults.colors(checkedThumbColor = compactAccent())) })
+                CompactDivider()
+                CompactRow(R.drawable.ic_compact_document, R.string.compact_font, stringResource(R.string.compact_font_desc), onClick = onFontsClick)
+                CompactDivider()
+                CompactRow(R.drawable.ic_compact_trash, R.string.compact_clear_cache,
+                    StringUtils.getFormattedSize(context, settingsState.cache),
+                    onClick = if (settingsState.cache > 0) ({
                         with(ClearCacheMessage.get(context)) {
-                            UiUtils.showQuestionDialog(
-                                context,
-                                title = title.orEmpty(),
-                                description = message,
-                                acceptListener = onCacheClear
-                            )
+                            UiUtils.showQuestionDialog(context, title = title.orEmpty(), description = message, acceptListener = onCacheClear)
                         }
-                    }
-                    AppArrowItem(
-                        title = lib.toolkit.base.R.string.settings_fonts_title,
-                        dividerVisible = false,
-                        onClick = onFontsClick,
-                        option = settingsState.fonts.size.toString()
-                    )
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        with(LocalContext.current.getSystemService(LocaleManager::class.java)) {
-                            val currentAppLocale = applicationLocales.get(0) ?: systemLocales.get(0)
-                            AppArrowItem(
-                                title = R.string.settings_language,
-                                option = currentAppLocale.displayLanguage.capitalize(currentAppLocale),
-                                dividerVisible = false,
-                                onClick = onLocaleClick
-                            )
-                        }
-                    }
-                    AppArrowItem(
-                        title = R.string.app_settings_color_theme,
-                        option = getThemeString(settingsState.themeMode)?.let { stringResource(id = it) },
-                        dividerVisible = false,
-                        onClick = onThemeClick
-                    )
-                    AppArrowItem(
-                        title = lib.toolkit.base.R.string.help_and_feedback_title,
-                        arrowVisible = true,
-                        dividerVisible = false,
-                        onClick = onHelpAndFeedbackClick
-                    )
-                    AppArrowItem(
-                        title = R.string.about_title,
-                        arrowVisible = true,
-                        dividerVisible = false,
-                        onClick = onAboutClick
-                    )
-                }
+                    }) else null)
+            }
+            CompactGroup(R.string.compact_security) {
+                CompactRow(R.drawable.ic_compact_lock, R.string.compact_passcode, stringResource(R.string.compact_passcode_desc), onClick = onPasscodeClick)
+            }
+            CompactGroup(R.string.compact_application) {
+                CompactRow(R.drawable.ic_compact_help, R.string.compact_help, onClick = onHelpAndFeedbackClick)
+                CompactDivider()
+                CompactRow(R.drawable.ic_compact_info, R.string.compact_about, stringResource(R.string.compact_about_desc), onClick = onAboutClick)
             }
         }
-    }
-}
-
-@Composable
-private fun SettingsCard(content: @Composable () -> Unit) {
-    Surface(
-        color = colorResource(R.color.dokumenku_card_surface),
-        contentColor = MaterialTheme.colors.onSurface,
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(content = { content() })
     }
 }
 

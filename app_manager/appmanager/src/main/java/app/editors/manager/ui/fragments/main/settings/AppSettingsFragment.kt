@@ -186,6 +186,7 @@ class AppSettingsFragment : BaseFragment() {
     }
 
     private fun initToolbar(screen: String?) {
+        (activity as? app.editors.manager.ui.activities.main.MainActivity)?.showCompactSubToolbar(screen != AppSettingsScreen.Main.route)
         (activity as? IMainActivity)?.apply {
             val title = when (screen) {
                 AppSettingsScreen.Theme.route -> R.string.app_settings_color_theme
