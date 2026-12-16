@@ -6,7 +6,17 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.*
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,6 +39,45 @@ import app.editors.manager.ui.dialogs.ActionBottomDialog.Buttons
 
 private val family = FontFamily(Font(R.font.dokumenku_sans))
 @Composable fun compactAccent(container: Boolean = false) = Color(CompactColors.accent(LocalContext.current, container))
+
+/** Theme boundary for the refreshed shell; local editor screens keep their existing theme. */
+@Composable
+fun CompactMaterial(content: @Composable () -> Unit) {
+    val accent = compactAccent()
+    val container = compactAccent(true)
+    val background = colorResource(R.color.compact_background)
+    val surface = colorResource(R.color.compact_surface)
+    val text = colorResource(R.color.compact_primary_text)
+    val muted = colorResource(R.color.compact_secondary_text)
+    val onAccent = if (accent.luminance() > .45f) Color.Black else Color.White
+    val scheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()
+    MaterialTheme(
+        colorScheme = scheme.copy(
+            primary = accent, onPrimary = onAccent,
+            primaryContainer = container, onPrimaryContainer = accent,
+            secondary = accent, onSecondary = onAccent,
+            secondaryContainer = container, onSecondaryContainer = accent,
+            background = background, onBackground = text,
+            surface = surface, onSurface = text, onSurfaceVariant = muted,
+            surfaceVariant = colorResource(R.color.compact_icon_surface),
+            outline = muted, outlineVariant = colorResource(R.color.compact_divider)
+        ),
+        content = content
+    )
+}
+
+@Composable
+private fun Modifier.compactPress(onClick: () -> Unit): Modifier {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) .97f else 1f,
+        animationSpec = spring(dampingRatio = .85f, stiffness = 450f),
+        label = "compactPress"
+    )
+    return graphicsLayer { scaleX = scale; scaleY = scale }
+        .clickable(interactionSource = interaction, indication = LocalIndication.current, onClick = onClick)
+}
 
 @Composable
 fun CompactText(value: String, size: Int = 14, bold: Boolean = false, muted: Boolean = false,
@@ -55,7 +104,7 @@ fun CompactGroup(title: Int, content: @Composable ColumnScope.() -> Unit) {
 }
 
 @Composable
-fun CompactDivider() = Divider(color = colorResource(R.color.compact_divider), thickness = 1.dp)
+fun CompactDivider() = HorizontalDivider(color = colorResource(R.color.compact_divider), thickness = 1.dp)
 
 @Composable
 fun CompactRow(icon: Int, title: Int, subtitle: String? = null, onClick: (() -> Unit)? = null,
@@ -80,7 +129,7 @@ fun CompactRow(icon: Int, title: Int, subtitle: String? = null, onClick: (() -> 
 @Composable
 private fun CompactTile(title: Int, icon: Int, bg: Int, tint: Int, modifier: Modifier, onClick: () -> Unit) {
     Column(modifier.height(112.dp).clip(RoundedCornerShape(24.dp)).background(colorResource(R.color.compact_surface))
-        .clickable(onClick = onClick).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        .compactPress(onClick).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         Box(Modifier.size(45.dp).clip(RoundedCornerShape(16.dp)).background(colorResource(bg)), contentAlignment = Alignment.Center) {
             Icon(painterResource(icon), null, tint = colorResource(tint), modifier = Modifier.size(26.dp))
         }
@@ -90,7 +139,7 @@ private fun CompactTile(title: Int, icon: Int, bg: Int, tint: Int, modifier: Mod
 }
 
 @Composable
-fun CompactHome(open: (Buttons?) -> Unit) {
+fun CompactHome(open: (Buttons?) -> Unit) = CompactMaterial {
     Column(Modifier.fillMaxSize().background(colorResource(R.color.compact_background)).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp)) {
         CompactHeading(R.string.compact_home, R.string.compact_home_desc)
         CompactText(stringResource(R.string.compact_create_docs), 14, bold = true, muted = true, modifier = Modifier.padding(start = 5.dp, bottom = 12.dp))
@@ -114,7 +163,7 @@ fun CompactHome(open: (Buttons?) -> Unit) {
 }
 
 @Composable
-fun CompactRecentEmpty(onBrowse: () -> Unit) {
+fun CompactRecentEmpty(onBrowse: () -> Unit) = CompactMaterial {
     Box(Modifier.fillMaxSize().background(colorResource(R.color.compact_background)).padding(16.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(96.dp).rotate(-5f).clip(RoundedCornerShape(31.dp)).background(compactAccent(true)), contentAlignment = Alignment.Center) {
@@ -125,7 +174,7 @@ fun CompactRecentEmpty(onBrowse: () -> Unit) {
             Spacer(Modifier.height(12.dp))
             CompactText(stringResource(R.string.compact_empty_desc), 14, muted = true, align = TextAlign.Center)
             Spacer(Modifier.height(22.dp))
-            Box(Modifier.clip(RoundedCornerShape(32.dp)).background(compactAccent(true)).clickable(onClick = onBrowse).padding(horizontal = 20.dp, vertical = 13.dp)) {
+            Box(Modifier.clip(RoundedCornerShape(32.dp)).background(compactAccent(true)).compactPress(onBrowse).padding(horizontal = 20.dp, vertical = 13.dp)) {
                 CompactText(stringResource(R.string.compact_browse), 14, bold = true, color = compactAccent())
             }
         }

@@ -274,7 +274,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
 
         if (savedInstanceState != null) {
             val selected = savedInstanceState.getInt(FRAGMENT_KEY).takeIf { it == R.id.menu_item_recent || it == R.id.menu_item_on_device || it == R.id.menu_item_settings } ?: R.id.menu_item_on_device
-            viewBinding.bottomNavigation.setSelectionSilently(selected)
+            viewBinding.bottomNavigation.setSelectionSilently(selected, animate = false)
             val restored = supportFragmentManager.findFragmentById(R.id.frame_container)
             if (restored == null) navigate(selected)
             else showCompactSubToolbar(restored is DocsOnDeviceFragment)
@@ -505,12 +505,35 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         }
     }
 
+    private var pendingRootTag: String? = null
+
+    private fun rootPosition(tag: String?): Int = when (tag) {
+        CompactHomeFragment.TAG -> 0
+        DocsOnDeviceFragment.TAG -> 1
+        DocsRecentFragment.TAG -> 2
+        AppSettingsFragment.TAG -> 3
+        else -> -1
+    }
+
     private fun showRoot(fragment: androidx.fragment.app.Fragment, tag: String, toolbar: Boolean) {
         if (supportFragmentManager.isStateSaved) return
+        val currentTag = pendingRootTag ?: supportFragmentManager.findFragmentById(R.id.frame_container)?.tag
         showCompactSubToolbar(toolbar)
-        if (supportFragmentManager.findFragmentById(R.id.frame_container)?.tag != tag) {
-            supportFragmentManager.beginTransaction().replace(R.id.frame_container, fragment, tag).commit()
+        if (currentTag == tag) return
+        val transaction = supportFragmentManager.beginTransaction().setReorderingAllowed(true)
+        val motionEnabled = android.os.Build.VERSION.SDK_INT < 26 || android.animation.ValueAnimator.areAnimatorsEnabled()
+        if (currentTag != null && motionEnabled) {
+            val forward = rootPosition(tag) > rootPosition(currentTag)
+            transaction.setCustomAnimations(
+                if (forward) R.anim.compact_page_enter_forward else R.anim.compact_page_enter_backward,
+                R.anim.compact_page_exit
+            )
         }
+        // Preserve action routing when the user taps quickly while a transaction is queued.
+        pendingRootTag = tag
+        transaction.replace(R.id.frame_container, fragment, tag).runOnCommit {
+            if (pendingRootTag == tag) pendingRootTag = null
+        }.commit()
     }
 
     private fun showHomeFragment() = showRoot(CompactHomeFragment(), CompactHomeFragment.TAG, false)

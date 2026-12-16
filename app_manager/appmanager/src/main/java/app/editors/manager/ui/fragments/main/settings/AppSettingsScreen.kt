@@ -12,10 +12,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Switch
-import androidx.compose.material.SwitchDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import app.editors.manager.ui.compose.compact.*
 import app.editors.manager.ui.views.custom.CompactColors
 import androidx.compose.runtime.Composable
@@ -199,7 +198,7 @@ private fun AppSettingsScreen(
     onFontsClick: () -> Unit,
     onHelpAndFeedbackClick: () -> Unit,
     onAboutClick: () -> Unit,
-) {
+) = CompactMaterial {
     val context = LocalContext.current
 
     val theme = when (settingsState.themeMode) {
@@ -226,7 +225,7 @@ private fun AppSettingsScreen(
             CompactGroup(R.string.compact_preferences) {
                 CompactRow(R.drawable.ic_compact_phone, R.string.compact_keep_screen, stringResource(R.string.compact_keep_screen_desc),
                     trailing = { Switch(checked = settingsState.keepScreenOn, onCheckedChange = onScreenOnState,
-                        colors = SwitchDefaults.colors(checkedThumbColor = compactAccent())) })
+                        colors = SwitchDefaults.colors(checkedTrackColor = compactAccent(), uncheckedBorderColor = colorResource(R.color.compact_secondary_text))) })
                 CompactDivider()
                 CompactRow(R.drawable.ic_compact_document, R.string.compact_font, stringResource(R.string.compact_font_desc), onClick = onFontsClick)
                 CompactDivider()

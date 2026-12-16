@@ -341,6 +341,7 @@ dependencies {
     //Compose
     implementation(libs.compose.ui)
     implementation(libs.compose.material)
+    implementation(libs.compose.material3)
     implementation(libs.compose.uiToolingPreview)
     implementation(libs.compose.navigation)
     implementation(libs.compose.livedata)

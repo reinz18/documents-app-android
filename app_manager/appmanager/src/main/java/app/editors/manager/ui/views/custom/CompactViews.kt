@@ -13,8 +13,11 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.view.View
-import android.transition.AutoTransition
-import android.transition.TransitionManager
+import android.animation.ValueAnimator
+import android.content.res.ColorStateList
+import android.graphics.drawable.RippleDrawable
+import android.view.animation.PathInterpolator
+import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.ColorUtils
@@ -88,69 +91,147 @@ class CompactBrandView @JvmOverloads constructor(context: Context, attrs: Attrib
     }
 }
 
+/**
+ * A continuous expanding navigation bar. The label width, weight, color and
+ * selected shape share the same progress value, so nothing snaps on selection.
+ */
 class CompactNavigationView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : LinearLayout(context, attrs) {
     private val tabs = listOf(
         Triple(R.id.menu_item_on_device, R.drawable.ic_compact_home, R.string.compact_home),
         Triple(R.id.menu_item_recent, R.drawable.ic_compact_clock, R.string.compact_recent),
         Triple(R.id.menu_item_settings, R.drawable.ic_compact_settings, R.string.compact_settings)
     )
+    private data class TabView(
+        val root: LinearLayout,
+        val icon: ImageView,
+        val labelContainer: FrameLayout,
+        val label: TextView,
+        val indicator: GradientDrawable,
+        val fullLabelWidth: Int
+    )
+    private val items = mutableListOf<TabView>()
+    private val progress = floatArrayOf(1f, 0f, 0f)
+    private val accent = CompactColors.accent(context)
+    private val accentContainer = CompactColors.accent(context, true)
+    private val muted = ContextCompat.getColor(context, R.color.compact_secondary_text)
+    private var animator: ValueAnimator? = null
     private var listener: ((Int) -> Boolean)? = null
     private var selection = R.id.menu_item_on_device
     var selectedItemId: Int
         get() = selection
-        set(value) { if (listener?.invoke(value) != false) setSelectionSilently(value) }
+        set(value) { if (tabs.any { it.first == value } && listener?.invoke(value) != false) setSelectionSilently(value) }
 
     init {
         orientation = HORIZONTAL
         gravity = Gravity.CENTER
         setPadding(context.dp(3), context.dp(3), context.dp(3), context.dp(3))
         render()
+        applyProgress()
     }
+
     fun setOnItemSelectedListener(callback: (Int) -> Boolean) { listener = callback }
-    fun setSelectionSilently(id: Int) {
-        if (selection != id && tabs.any { it.first == id }) {
-            TransitionManager.beginDelayedTransition(this, AutoTransition().apply { duration = 180L })
-            selection = id
-            updateTabs()
+
+    fun setSelectionSilently(id: Int, animate: Boolean = true) {
+        if (selection == id || tabs.none { it.first == id }) return
+        animator?.cancel()
+        selection = id
+        items.forEachIndexed { i, item -> item.root.isSelected = tabs[i].first == selection }
+        val initial = progress.copyOf()
+        val target = FloatArray(tabs.size) { if (tabs[it].first == id) 1f else 0f }
+        val motionEnabled = android.os.Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled()
+        if (!animate || !isLaidOut || !motionEnabled) {
+            target.copyInto(progress)
+            applyProgress()
+            return
+        }
+        animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 285L
+            interpolator = PathInterpolator(.2f, 0f, 0f, 1f)
+            addUpdateListener { animation ->
+                val fraction = animation.animatedValue as Float
+                for (i in progress.indices) progress[i] = initial[i] + (target[i] - initial[i]) * fraction
+                applyProgress()
+            }
+            start()
         }
     }
+
     private fun render() {
-        tabs.forEach { (id, icon, label) ->
+        tabs.forEach { (id, iconRes, title) ->
+            val indicator = rounded(accentContainer, context.dp(30).toFloat())
             val tab = LinearLayout(context).apply {
                 this.id = id
                 gravity = Gravity.CENTER
                 orientation = HORIZONTAL
                 isFocusable = true
-                contentDescription = context.getString(label)
+                contentDescription = context.getString(title)
+                background = RippleDrawable(
+                    ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 30)),
+                    indicator, rounded(Color.WHITE, context.dp(30).toFloat())
+                )
                 setOnClickListener { selectedItemId = id }
             }
-            tab.addView(ImageView(context).apply { setImageResource(icon) }, LayoutParams(context.dp(22), context.dp(22)))
-            tab.addView(TextView(context).apply {
-                text = context.getString(label)
+            val icon = ImageView(context).apply {
+                setImageResource(iconRes)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            val label = TextView(context).apply {
+                text = context.getString(title)
                 textSize = 12f
                 typeface = ResourcesCompat.getFont(context, R.font.dokumenku_sans)
                 setTypeface(typeface, android.graphics.Typeface.BOLD)
-                maxLines = 1
+                isSingleLine = true
                 includeFontPadding = false
-            }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply { marginStart = context.dp(5) })
+                gravity = Gravity.CENTER_VERTICAL
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            label.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            val labelWidth = label.measuredWidth
+            val labelContainer = FrameLayout(context).apply {
+                clipChildren = true
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                addView(label, FrameLayout.LayoutParams(labelWidth, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
+            }
+            tab.addView(icon, LayoutParams(context.dp(22), context.dp(22)))
+            tab.addView(labelContainer, LayoutParams(0, LayoutParams.WRAP_CONTENT))
             addView(tab, LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+            tab.isSelected = id == selection
+            items += TabView(tab, icon, labelContainer, label, indicator, labelWidth)
         }
-        updateTabs()
     }
 
-    private fun updateTabs() {
-        tabs.forEachIndexed { index, (id, _, _) ->
-            val tab = getChildAt(index) as LinearLayout
-            val active = id == selection
-            val tint = if (active) CompactColors.accent(context) else ContextCompat.getColor(context, R.color.compact_secondary_text)
-            tab.isSelected = active
-            tab.background = if (active) rounded(CompactColors.accent(context, true), context.dp(30).toFloat()) else null
-            (tab.getChildAt(0) as ImageView).setColorFilter(tint)
-            (tab.getChildAt(1) as TextView).apply {
-                setTextColor(tint)
-                visibility = if (active) View.VISIBLE else View.GONE
+    private fun applyProgress() {
+        items.forEachIndexed { i, item ->
+            val f = progress[i].coerceIn(0f, 1f)
+            val tint = ColorUtils.blendARGB(muted, accent, f)
+            val tabParams = item.root.layoutParams as LayoutParams
+            val newWeight = 1f + 1.25f * f
+            if (tabParams.weight != newWeight) {
+                tabParams.weight = newWeight
+                item.root.layoutParams = tabParams
             }
-            tab.layoutParams = LayoutParams(0, LayoutParams.MATCH_PARENT, if (active) 1.85f else 1f)
+            val labelParams = item.labelContainer.layoutParams as LayoutParams
+            val labelWidth = (item.fullLabelWidth * f).toInt()
+            val startMargin = (context.dp(5) * f).toInt()
+            if (labelParams.width != labelWidth || labelParams.marginStart != startMargin) {
+                labelParams.width = labelWidth
+                labelParams.marginStart = startMargin
+                item.labelContainer.layoutParams = labelParams
+            }
+            item.indicator.setColor(ColorUtils.setAlphaComponent(accentContainer, (255 * f).toInt()))
+            item.icon.setColorFilter(tint)
+            item.icon.scaleX = 1f + .06f * f
+            item.icon.scaleY = 1f + .06f * f
+            item.label.setTextColor(tint)
+            item.label.alpha = f
         }
+    }
+
+    override fun onDetachedFromWindow() {
+        animator?.cancel()
+        animator = null
+        for (i in progress.indices) progress[i] = if (tabs[i].first == selection) 1f else 0f
+        applyProgress()
+        super.onDetachedFromWindow()
     }
 }
